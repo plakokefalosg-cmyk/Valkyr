@@ -3,7 +3,7 @@ on:
   push:
   workflow_dispatch:
 jobs:
-  build:
+  build-26-2:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -20,5 +20,24 @@ jobs:
       - run: gradle build
       - uses: actions/upload-artifact@v4
         with:
-          name: valkyr-client-jar
+          name: valkyr-client-26.2
           path: valkyrclient/build/libs/*.jar
+  build-1-21-11:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: valkyrclient-1.21.11
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.2.1
+      - run: gradle build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valkyr-client-1.21.11
+          path: valkyrclient-1.21.11/build/libs/*.jar
