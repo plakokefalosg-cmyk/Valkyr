@@ -21,7 +21,7 @@ public class PotatoModule extends OptionBoostModule {
         apply("blend", o.biomeBlendRadius(), master, v -> 0);
         apply("scale", o.entityDistanceScaling(), master, v -> Math.min(v, 0.5));
         apply("vsync", o.enableVsync(), master, v -> false);
-        apply("fps", o.maxFps(), master, v -> 260);
+        apply("fps", o.framerateLimit(), master, v -> 260);
         apply("mips", o.mipmapLevels(), master && mips.value, v -> 0);
         apply("bob", o.bobView(), master && effects.value, v -> false);
         apply("fovfx", o.fovEffectScale(), master && effects.value, v -> 0.0);

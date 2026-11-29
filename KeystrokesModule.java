@@ -51,7 +51,7 @@ public class KeystrokesModule extends Module {
         int pressed = col();
         int rgbPart = Draw.lerpColor(0xFF0E141B, pressed, f) & 0xFFFFFF;
         int alpha = (int) ((background ? 0xA0 * opacity / 0.9f : 0x30) + (0xE0 - 0xA0) * f) & 0xFF;
-        d.rrect(x, y, x + w, y + h, 2, (alpha << 24) | rgbPart);
+        d.glass(x, y, x + w, y + h, 2, (alpha << 24) | rgbPart);
         int text = Draw.lerpColor(0xFFFFFFFF, 0xFF001418, f);
         d.text(label, x + (w - d.width(label)) / 2, y + (h - d.lineHeight()) / 2 + 1, text);
     }

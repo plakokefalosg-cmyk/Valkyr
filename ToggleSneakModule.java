@@ -13,7 +13,7 @@ public class ToggleSneakModule extends Module {
 
     @Override public void tick(Minecraft mc) {
         while (ValkyrClient.sneakKey.consumeClick()) sneaking = !sneaking;
-        if (sneaking && mc.gui.screen() == null) {
+        if (sneaking && mc.screen == null) {
             mc.options.keyShift.setDown(true);
             forced = true;
         } else if (forced) {

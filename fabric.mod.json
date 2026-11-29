@@ -10,8 +10,8 @@
   "entrypoints": { "client": ["dev.valkyr.client.ValkyrClient"] },
   "depends": {
     "fabricloader": ">=0.19.3",
-    "minecraft": ">=26.2",
-    "java": ">=25",
+    "minecraft": ">=1.21.11",
+    "java": ">=21",
     "fabric-api": "*"
   }
 }

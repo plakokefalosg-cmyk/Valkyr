@@ -19,7 +19,7 @@ public class TextModule extends Module {
         int w = d.width(s), h = d.lineHeight();
         if (background) {
             int a = (int) (0xB0 * opacity) & 0xFF;
-            d.rrect(-3, -3, w + 3, h + 2, 2, (a << 24) | 0x0E141B);
+            d.glass(-3, -3, w + 3, h + 2, 2, (a << 24) | 0x0E141B);
             if (bar.value) d.rect(-3, -1, -2, h, Theme.accent());
         }
         d.text(s, 0, 0, col());

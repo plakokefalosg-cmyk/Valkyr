@@ -4,13 +4,13 @@ import dev.valkyr.client.ValkyrClient;
 import dev.valkyr.client.module.Module;
 import dev.valkyr.client.util.Draw;
 import dev.valkyr.client.util.Theme;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +18,7 @@ import java.util.Locale;
 
 /** Lunar-style layout: header tabs, profile list, filter chips + search, big mod cards with OPTIONS / ENABLED buttons. */
 public class MenuScreen extends Screen {
-    private static final Identifier LOGO = Identifier.fromNamespaceAndPath("valkyr", "textures/gui/logo.png");
+    private static final ResourceLocation LOGO = ResourceLocation.fromNamespaceAndPath("valkyr", "textures/gui/logo.png");
 
     private static final int BG = 0xF2222120, DARK = 0xFF1B1A19, HEADER = 0xFF2A2927, BORDER = 0xFF3C3B39;
     private static final int CARD = 0xFF333230, CARD_HOVER = 0xFF3C3B39, BTN = 0xFF4A4947, BTN_HOVER = 0xFF5A5957;
@@ -65,7 +65,7 @@ public class MenuScreen extends Screen {
                         int spacing, int mx, int my, Runnable r) {
         boolean hov = over(mx, my, x, y, w, h);
         int c = hov ? hoverColor : color;
-        d.rrect(x, y, x + w, y + h, 2, c);
+        d.glass(x, y, x + w, y + h, 2, c);
         d.rect(x + 1, y, x + w - 1, y + 1, Draw.lerpColor(c, 0xFFFFFFFF, 0.18f));
         d.rect(x + 1, y + h - 1, x + w - 1, y + h, Draw.lerpColor(c, 0xFF000000, 0.35f));
         d.spacedCenter(label, x + w / 2, y + (h - d.lineHeight()) / 2 + 1, textColor, spacing);
@@ -77,16 +77,16 @@ public class MenuScreen extends Screen {
     }
 
     private void gear(Draw d, int cx, int cy, int c) {
-        d.rrect(cx - 3, cy - 3, cx + 4, cy + 4, 3, c);
+        d.glass(cx - 3, cy - 3, cx + 4, cy + 4, 3, c);
         d.rect(cx - 1, cy - 5, cx + 2, cy + 6, c);
         d.rect(cx - 5, cy - 1, cx + 6, cy + 2, c);
-        d.rrect(cx - 1, cy - 1, cx + 2, cy + 2, 1, BTN);
+        d.glass(cx - 1, cy - 1, cx + 2, cy + 2, 1, BTN);
     }
 
     private void toggle(Draw d, int x, int y, float t, Runnable r) {
-        d.rrect(x, y, x + 26, y + 12, 6, Draw.lerpColor(0xFF34414E, accent, t));
+        d.glass(x, y, x + 26, y + 12, 6, Draw.lerpColor(0xFF34414E, accent, t));
         int kx = x + 2 + Math.round(t * 14);
-        d.rrect(kx, y + 2, kx + 8, y + 10, 4, 0xFFFFFFFF);
+        d.glass(kx, y + 2, kx + 8, y + 10, 4, 0xFFFFFFFF);
         hits.add(new Hit(x - 2, y - 2, x + 28, y + 14, r));
     }
 
@@ -99,8 +99,8 @@ public class MenuScreen extends Screen {
     }
 
     // ================= main render =================
-    @Override public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
-        super.extractRenderState(g, mx, my, delta);
+    @Override public void render(GuiGraphics g, int mx, int my, float delta) {
+        super.render(g, mx, my, delta);
         hits.clear();
         Draw d = new Draw(g, minecraft);
         accent = Theme.accent();
@@ -114,8 +114,8 @@ public class MenuScreen extends Screen {
         py = basePy + Math.round((1f - t) * 18f);
         d.rect(0, 0, width, height, ((int) (0x90 * t) << 24));
 
-        d.rrect(px - 1, py - 1, px + pw + 1, py + ph + 1, 4, BORDER);
-        d.rrect(px, py, px + pw, py + ph, 3, BG);
+        d.glass(px - 1, py - 1, px + pw + 1, py + ph + 1, 4, BORDER);
+        d.glass(px, py, px + pw, py + ph, 3, BG);
 
         drawHeader(d, mx, my);
         drawProfiles(d, mx, my);
@@ -128,7 +128,7 @@ public class MenuScreen extends Screen {
 
     // ================= header =================
     private void drawHeader(Draw d, int mx, int my) {
-        d.rrect(px, py, px + pw, py + 34, 3, HEADER);
+        d.glass(px, py, px + pw, py + 34, 3, HEADER);
         d.rect(px, py + 30, px + pw, py + 34, HEADER);
         if (Theme.rgb) {
             for (int x = 0; x < pw; x += 4) d.rect(px + x, py + 34, Math.min(px + x + 4, px + pw), py + 35, Draw.rainbow(x / (float) pw));
@@ -153,7 +153,7 @@ public class MenuScreen extends Screen {
 
     // ================= profiles column =================
     private void drawProfiles(Draw d, int mx, int my) {
-        d.rrect(px + 6, py + 40, px + 78, py + ph - 6, 3, DARK);
+        d.glass(px + 6, py + 40, px + 78, py + ph - 6, 3, DARK);
         int y = py + 44;
         var mgr = ValkyrClient.modules;
         for (String name : new ArrayList<>(mgr.profiles.keySet())) {
@@ -171,7 +171,7 @@ public class MenuScreen extends Screen {
         button(d, px + 8, py + ph - 44, 68, 15, "NEW PROFILE", BTN, BTN_HOVER, MUTED, 0, mx, my,
                 () -> ValkyrClient.modules.saveAsNewProfile());
         button(d, px + 8, py + ph - 25, 68, 17, "EDIT HUD", accentDim, accent, TEXT, 1, mx, my,
-                () -> minecraft.gui.setScreen(new HudEditorScreen(this)));
+                () -> minecraft.setScreen(new HudEditorScreen(this)));
     }
 
     private String trim(Draw d, String s, int maxW) {
@@ -211,7 +211,7 @@ public class MenuScreen extends Screen {
         // search box
         int sx = x + 2, sw = cx + cw - sx;
         if (sw >= 40) {
-            d.rrect(sx, top, sx + sw, top + 14, 2, searchFocused ? 0xFF2B2A28 : 0xFF232221);
+            d.glass(sx, top, sx + sw, top + 14, 2, searchFocused ? 0xFF2B2A28 : 0xFF232221);
             d.outline(sx, top, sx + sw, top + 14, searchFocused ? accent : BORDER);
             boolean caret = searchFocused && (System.currentTimeMillis() / 500) % 2 == 0;
             String shown = search.isEmpty() && !searchFocused ? "Search" : search + (caret ? "_" : "");
@@ -240,11 +240,11 @@ public class MenuScreen extends Screen {
 
         // scrollbar
         int trackX = cx + cw - barW + 2, trackH = gridBottom - gridTop;
-        d.rrect(trackX, gridTop, trackX + 3, gridBottom, 1, 0xFF2A2927);
+        d.glass(trackX, gridTop, trackX + 3, gridBottom, 1, 0xFF2A2927);
         if (totalRows > rowsVisible) {
             int thumbH = Math.max(14, trackH * rowsVisible / totalRows);
             int thumbY = gridTop + (trackH - thumbH) * scrollRow / (totalRows - rowsVisible);
-            d.rrect(trackX, thumbY, trackX + 3, thumbY + thumbH, 1, BTN_HOVER);
+            d.glass(trackX, thumbY, trackX + 3, thumbY + thumbH, 1, BTN_HOVER);
         }
     }
 
@@ -252,8 +252,8 @@ public class MenuScreen extends Screen {
         boolean hov = over(mx, my, x, y, w, h);
         float ht = hov ? 1f : 0f;
         if (Theme.animations) { m.hover += (ht - m.hover) * 0.3f; ht = m.hover; } else m.hover = ht;
-        d.rrect(x, y, x + w, y + h, 3, BORDER);
-        d.rrect(x + 1, y + 1, x + w - 1, y + h - 1, 3, Draw.lerpColor(CARD, CARD_HOVER, ht));
+        d.glass(x, y, x + w, y + h, 3, BORDER);
+        d.glass(x + 1, y + 1, x + w - 1, y + h - 1, 3, Draw.lerpColor(CARD, CARD_HOVER, ht));
 
         // big icon (the mod's initial) and name
         d.textScaled(m.name.substring(0, 1), x + w / 2 - 6, y + 8, ICON, 2.4f);
@@ -314,8 +314,8 @@ public class MenuScreen extends Screen {
             d.text("Color", cx, y + 3, TEXT);
             for (int i = 0; i < PALETTE.length; i++) {
                 int sx = cx + 50 + i * 18, c = PALETTE[i];
-                if (m.color == c && !m.rgb) d.rrect(sx - 2, y - 2, sx + 16, y + 16, 3, TEXT);
-                d.rrect(sx, y, sx + 14, y + 14, 2, c);
+                if (m.color == c && !m.rgb) d.glass(sx - 2, y - 2, sx + 16, y + 16, 3, TEXT);
+                d.glass(sx, y, sx + 14, y + 14, 2, c);
                 hits.add(new Hit(sx, y, sx + 14, y + 14, () -> { m.color = c; m.rgb = false; }));
             }
             y += 22;
@@ -340,8 +340,8 @@ public class MenuScreen extends Screen {
         d.text("Accent color", cx, y + 3, TEXT);
         for (int i = 0; i < ACCENTS.length; i++) {
             int sx = cx + 70 + i * 18, c = ACCENTS[i];
-            if (Theme.accent == c && !Theme.rgb) d.rrect(sx - 2, y - 2, sx + 16, y + 16, 3, TEXT);
-            d.rrect(sx, y, sx + 14, y + 14, 2, c);
+            if (Theme.accent == c && !Theme.rgb) d.glass(sx - 2, y - 2, sx + 16, y + 16, 3, TEXT);
+            d.glass(sx, y, sx + 14, y + 14, 2, c);
             hits.add(new Hit(sx, y, sx + 14, y + 14, () -> { Theme.accent = c; Theme.rgb = false; }));
         }
         y += 24;
@@ -400,6 +400,6 @@ public class MenuScreen extends Screen {
 
     @Override public void onClose() {
         ValkyrClient.modules.save();
-        minecraft.gui.setScreen(null);
+        minecraft.setScreen(null);
     }
 }

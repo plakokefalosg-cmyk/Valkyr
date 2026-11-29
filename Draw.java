@@ -1,22 +1,22 @@
 package dev.valkyr.client.util;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 /**
  * ALL version-sensitive rendering calls live here. If a Minecraft update renames
- * something (GuiGraphicsExtractor, drawString, fill, renderItem...), this is the only file to fix.
+ * something (GuiGraphics, drawString, fill, renderItem...), this is the only file to fix.
  */
 public class Draw {
-    public final GuiGraphicsExtractor g;
+    public final GuiGraphics g;
     public final Minecraft mc;
 
-    public Draw(GuiGraphicsExtractor g, Minecraft mc) { this.g = g; this.mc = mc; }
+    public Draw(GuiGraphics g, Minecraft mc) { this.g = g; this.mc = mc; }
 
-    public void text(String s, int x, int y, int color) { g.text(mc.font, s, x, y, color, true); }
+    public void text(String s, int x, int y, int color) { g.drawString(mc.font, s, x, y, color, true); }
     public int width(String s) { return mc.font.width(s); }
     public int lineHeight() { return mc.font.lineHeight; }
     public void rect(int x1, int y1, int x2, int y2, int argb) { g.fill(x1, y1, x2, y2, argb); }
@@ -25,12 +25,12 @@ public class Draw {
         rect(x1, y1, x1 + 1, y2, argb); rect(x2 - 1, y1, x2, y2, argb);
     }
     public void item(ItemStack s, int x, int y) {
-        g.item(s, x, y);
-        g.itemDecorations(mc.font, s, x, y);
+        g.renderItem(s, x, y);
+        g.renderItemDecorations(mc.font, s, x, y);
     }
 
     /** Draws a whole texture (texW x texH) at the given size. */
-    public void texture(Identifier tex, int x, int y, int w, int h, int texW, int texH) {
+    public void texture(ResourceLocation tex, int x, int y, int w, int h, int texW, int texH) {
         g.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, 0f, 0f, w, h, texW, texH);
     }
 
@@ -99,5 +99,17 @@ public class Draw {
     }
     public void spacedCenter(String s, int cx, int y, int color, int spacing) {
         spaced(s, cx - spacedWidth(s, spacing) / 2, y, color, spacing);
+    }
+
+    /** Liquid-glass panel: translucent body, soft top sheen, bright rim and a faint bottom shade. */
+    public void glass(int x1, int y1, int x2, int y2, int r, int argb) {
+        int a = (argb >>> 24) & 0xFF;
+        if (a == 0) a = 0xFF;
+        int body = (Math.min(255, a * 6 / 10) << 24) | (argb & 0xFFFFFF);
+        rrect(x1, y1, x2, y2, r, body);
+        int h = (y2 - y1) / 2;
+        if (h > 3 && x2 - x1 > 4) rrect(x1 + 1, y1 + 1, x2 - 1, y1 + h, Math.max(0, r - 1), 0x2AFFFFFF);
+        outline(x1, y1, x2, y2, 0x38FFFFFF);
+        if (x2 - x1 > 6) rect(x1 + 2, y2 - 1, x2 - 2, y2, 0x33000000);
     }
 }
