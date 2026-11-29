@@ -23,6 +23,6 @@ public class FpsBoostModule extends OptionBoostModule {
         apply("blend", o.biomeBlendRadius(), master && blend.value, v -> 0);
         apply("scale", o.entityDistanceScaling(), master && scaling.value, v -> Math.min(v, 0.5));
         apply("vsync", o.enableVsync(), master && vsync.value, v -> false);
-        apply("fps", o.maxFps(), master && uncap.value, v -> 260);
+        apply("fps", o.framerateLimit(), master && uncap.value, v -> 260);
     }
 }
