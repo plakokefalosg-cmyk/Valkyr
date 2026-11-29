@@ -2,6 +2,8 @@ package dev.valkyr.client.module;
 
 import dev.valkyr.client.util.Draw;
 import net.minecraft.client.Minecraft;
+import java.util.ArrayList;
+import java.util.List;
 
 public abstract class Module {
     public final String id, name;
@@ -12,6 +14,18 @@ public abstract class Module {
     public boolean background = true;
     public String category = "HUD";
     public String description = "";
+    public float anim = 0f; // menu switch animation
+
+    /** A simple on/off sub-setting shown on the module's settings page. */
+    public static class Opt {
+        public final String key, label;
+        public boolean value;
+        Opt(String key, String label, boolean value) { this.key = key; this.label = label; this.value = value; }
+    }
+    public final List<Opt> opts = new ArrayList<>();
+    protected Opt opt(String key, String label, boolean def) {
+        Opt o = new Opt(key, label, def); opts.add(o); return o;
+    }
 
     protected Module(String id, String name, boolean enabledByDefault, int x, int y) {
         this.id = id; this.name = name; this.enabled = enabledByDefault;

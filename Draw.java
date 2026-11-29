@@ -33,4 +33,35 @@ public class Draw {
     public void texture(Identifier tex, int x, int y, int w, int h, int texW, int texH) {
         g.blit(RenderPipelines.GUI_TEXTURED, tex, x, y, 0f, 0f, w, h, texW, texH);
     }
+
+    /** Rounded rectangle (stepped corners). */
+    public void rrect(int x1, int y1, int x2, int y2, int r, int argb) {
+        r = Math.max(0, Math.min(r, Math.min((x2 - x1) / 2, (y2 - y1) / 2)));
+        if (r == 0) { rect(x1, y1, x2, y2, argb); return; }
+        rect(x1, y1 + r, x2, y2 - r, argb);
+        for (int i = 0; i < r; i++) {
+            double dy = r - i - 0.5;
+            int inset = r - (int) Math.round(Math.sqrt(r * r - dy * dy));
+            rect(x1 + inset, y1 + i, x2 - inset, y1 + i + 1, argb);
+            rect(x1 + inset, y2 - 1 - i, x2 - inset, y2 - i, argb);
+        }
+    }
+
+    public void textScaled(String s, int x, int y, int color, float scale) {
+        var pose = g.pose();
+        pose.pushMatrix();
+        pose.translate(x, y);
+        pose.scale(scale, scale);
+        text(s, 0, 0, color);
+        pose.popMatrix();
+    }
+
+    public void centerText(String s, int cx, int y, int color) { text(s, cx - width(s) / 2, y, color); }
+
+    public static int lerpColor(int a, int b, float t) {
+        t = Math.max(0f, Math.min(1f, t));
+        int ar = a >> 16 & 255, ag = a >> 8 & 255, ab = a & 255;
+        int br = b >> 16 & 255, bg = b >> 8 & 255, bb = b & 255;
+        return 0xFF000000 | ((int) (ar + (br - ar) * t) << 16) | ((int) (ag + (bg - ag) * t) << 8) | (int) (ab + (bb - ab) * t);
+    }
 }

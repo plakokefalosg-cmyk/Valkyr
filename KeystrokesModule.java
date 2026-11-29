@@ -22,9 +22,9 @@ public class KeystrokesModule extends Module {
     }
 
     private void key(Draw d, String label, int x, int y, int w, int h, boolean down) {
-        d.rect(x, y, x + w, y + h, down ? 0xB0FFFFFF : 0x70000000);
-        int color = down ? 0xFF000000 : 0xFFFFFFFF;
-        d.text(label, x + (w - d.width(label)) / 2, y + (h - d.lineHeight()) / 2 + 1, color);
+        d.rrect(x, y, x + w, y + h, 2, down ? 0xE03FD0D0 : 0xA00E141B);
+        int c = down ? 0xFF001418 : color;
+        d.text(label, x + (w - d.width(label)) / 2, y + (h - d.lineHeight()) / 2 + 1, c);
     }
 
     @Override public int width(Draw d) { return S * 3 + GAP * 2; }

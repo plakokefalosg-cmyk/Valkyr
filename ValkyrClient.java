@@ -8,6 +8,7 @@ import dev.valkyr.client.util.Stats;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.world.InteractionResult;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -19,7 +20,7 @@ import net.minecraft.resources.Identifier;
 public class ValkyrClient implements ClientModInitializer {
     public static final String ID = "valkyr";
     public static ModuleManager modules;
-    public static KeyMapping menuKey, zoomKey, sneakKey;
+    public static KeyMapping menuKey, zoomKey, sneakKey, waypointKey;
 
     @Override
     public void onInitializeClient() {
@@ -34,6 +35,9 @@ public class ValkyrClient implements ClientModInitializer {
 
         sneakKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.valkyr.sneak", InputConstants.Type.KEYSYM, InputConstants.KEY_G, cat));
+
+        waypointKey = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.valkyr.waypoint", InputConstants.Type.KEYSYM, InputConstants.KEY_N, cat));
 
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             Minecraft mc = Minecraft.getInstance();
@@ -58,6 +62,6 @@ public class ValkyrClient implements ClientModInitializer {
                     modules.renderHud(new Draw(graphics, mc));
                 });
 
-        Runtime.getRuntime().addShutdownHook(new Thread(modules::save));
+        ClientLifecycleEvents.CLIENT_STOPPING.register(modules::shutdown);
     }
 }

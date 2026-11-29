@@ -7,6 +7,7 @@ import dev.valkyr.client.util.Draw;
 import dev.valkyr.client.util.Stats;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemStack;
 
 import java.io.IOException;
 import java.nio.file.*;
@@ -65,6 +66,34 @@ public class ModuleManager {
             return String.format("Session: %d:%02d:%02d", s / 3600, (s / 60) % 60, s % 60);
         }), "HUD", "How long you have been playing this session.");
 
+        add(new TextModule("status", "Status Display", false, 4, y += 14, () -> mc.player == null ? "" :
+                mc.player.isSprinting() ? "[Sprinting]" : mc.player.isShiftKeyDown() ? "[Sneaking]" : "[Walking]"),
+                "HUD", "Shows whether you are walking, sprinting or sneaking.");
+        add(new TextModule("players", "Player Count", false, 4, y += 14, () -> {
+            var c = mc.getConnection();
+            return "Players: " + (c == null ? 0 : c.getOnlinePlayers().size());
+        }), "HUD", "How many players are online.");
+        add(new TextModule("held", "Held Item", false, 4, y += 14, () -> {
+            if (mc.player == null) return "";
+            ItemStack h = mc.player.getMainHandItem();
+            if (h.isEmpty()) return "Hand: empty";
+            String n = h.getHoverName().getString();
+            return h.isDamageableItem() ? n + " (" + (h.getMaxDamage() - h.getDamageValue()) + ")" : n;
+        }), "HUD", "Your held item and its durability.");
+        add(new TextModule("itemcount", "Item Counter", false, 4, y += 14, () -> {
+            if (mc.player == null) return "";
+            ItemStack h = mc.player.getMainHandItem();
+            if (h.isEmpty()) return "Items: -";
+            int n = 0;
+            var inv = mc.player.getInventory();
+            for (int i = 0; i < inv.getContainerSize(); i++) {
+                ItemStack st = inv.getItem(i);
+                if (ItemStack.isSameItem(st, h)) n += st.getCount();
+            }
+            return h.getHoverName().getString() + ": " + n;
+        }), "HUD", "Counts how many of your held item you carry.");
+        add(new WaypointModule(), "HUD", "Press N to drop a waypoint, Shift+N to clear. Shows distance.");
+
         add(new KeystrokesModule(), "PvP", "WASD, mouse buttons and space with live CPS.");
         add(new ArmorModule(), "PvP", "Your armor pieces and their durability.");
         add(new PotionModule(), "PvP", "Active potion effects and time left.");
@@ -77,6 +106,8 @@ public class ModuleManager {
         add(new ToggleSneakModule(), "Utility", "Press G to start or stop sneaking. Rebind in Controls.");
         add(new ZoomModule(), "Utility", "Hold C to zoom in.");
         add(new FullbrightModule(), "Utility", "See in the dark. Visual only.");
+
+        add(new FpsBoostModule(), "Performance", "Lowers costly settings for more FPS. Your originals are restored when off.");
     }
 
     private static String cap(String s) { return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1); }
@@ -115,6 +146,10 @@ public class ModuleManager {
                 if (o.has("scale")) m.scale = o.get("scale").getAsFloat();
                 if (o.has("color")) m.color = o.get("color").getAsInt();
                 if (o.has("background")) m.background = o.get("background").getAsBoolean();
+                if (o.has("opts")) {
+                    JsonObject oo = o.getAsJsonObject("opts");
+                    for (Module.Opt op : m.opts) if (oo.has(op.key)) op.value = oo.get(op.key).getAsBoolean();
+                }
             }
         } catch (Exception ignored) {}
     }
@@ -126,8 +161,17 @@ public class ModuleManager {
             o.addProperty("enabled", m.enabled); o.addProperty("x", m.x);
             o.addProperty("y", m.y); o.addProperty("scale", m.scale);
             o.addProperty("color", m.color); o.addProperty("background", m.background);
+            JsonObject oo = new JsonObject();
+            for (Module.Opt op : m.opts) oo.addProperty(op.key, op.value);
+            o.add("opts", oo);
             root.add(m.id, o);
         }
         try { Files.writeString(file, gson.toJson(root)); } catch (IOException ignored) {}
+    }
+
+    /** Called when the game closes: save, then restore anything we changed (FOV, options...). */
+    public void shutdown(Minecraft mc) {
+        save();
+        for (Module m : all) if (m.enabled) { try { m.onDisable(mc); } catch (Exception ignored) {} }
     }
 }
