@@ -3,7 +3,7 @@ package dev.valkyr.client.gui;
 import dev.valkyr.client.ValkyrClient;
 import dev.valkyr.client.module.Module;
 import dev.valkyr.client.util.Draw;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
@@ -19,8 +19,8 @@ public class HudEditorScreen extends Screen {
         this.parent = parent;
     }
 
-    @Override public void render(GuiGraphics g, int mx, int my, float delta) {
-        super.render(g, mx, my, delta);
+    @Override public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+        super.extractRenderState(g, mx, my, delta);
         Draw d = new Draw(g, minecraft);
         d.text("Drag elements to move them. Scroll to resize. ESC to finish.", 6, height - 14, 0xFFAAAAAA);
         for (Module m : ValkyrClient.modules.all) {
@@ -73,6 +73,6 @@ public class HudEditorScreen extends Screen {
 
     @Override public void onClose() {
         ValkyrClient.modules.save();
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 }

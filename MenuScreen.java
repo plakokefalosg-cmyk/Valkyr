@@ -4,13 +4,13 @@ import dev.valkyr.client.ValkyrClient;
 import dev.valkyr.client.module.Module;
 import dev.valkyr.client.util.Draw;
 import dev.valkyr.client.util.Theme;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +18,7 @@ import java.util.Locale;
 
 /** Lunar-style layout: header tabs, profile list, filter chips + search, big mod cards with OPTIONS / ENABLED buttons. */
 public class MenuScreen extends Screen {
-    private static final ResourceLocation LOGO = ResourceLocation.fromNamespaceAndPath("valkyr", "textures/gui/logo.png");
+    private static final Identifier LOGO = Identifier.fromNamespaceAndPath("valkyr", "textures/gui/logo.png");
 
     private static final int BG = 0xF2222120, DARK = 0xFF1B1A19, HEADER = 0xFF2A2927, BORDER = 0xFF3C3B39;
     private static final int CARD = 0xFF333230, CARD_HOVER = 0xFF3C3B39, BTN = 0xFF4A4947, BTN_HOVER = 0xFF5A5957;
@@ -99,8 +99,8 @@ public class MenuScreen extends Screen {
     }
 
     // ================= main render =================
-    @Override public void render(GuiGraphics g, int mx, int my, float delta) {
-        super.render(g, mx, my, delta);
+    @Override public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+        super.extractRenderState(g, mx, my, delta);
         hits.clear();
         Draw d = new Draw(g, minecraft);
         accent = Theme.accent();
@@ -171,7 +171,7 @@ public class MenuScreen extends Screen {
         button(d, px + 8, py + ph - 44, 68, 15, "NEW PROFILE", BTN, BTN_HOVER, MUTED, 0, mx, my,
                 () -> ValkyrClient.modules.saveAsNewProfile());
         button(d, px + 8, py + ph - 25, 68, 17, "EDIT HUD", accentDim, accent, TEXT, 1, mx, my,
-                () -> minecraft.setScreen(new HudEditorScreen(this)));
+                () -> minecraft.gui.setScreen(new HudEditorScreen(this)));
     }
 
     private String trim(Draw d, String s, int maxW) {
@@ -400,6 +400,6 @@ public class MenuScreen extends Screen {
 
     @Override public void onClose() {
         ValkyrClient.modules.save();
-        minecraft.setScreen(null);
+        minecraft.gui.setScreen(null);
     }
 }

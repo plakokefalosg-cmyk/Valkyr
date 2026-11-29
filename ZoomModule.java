@@ -12,7 +12,7 @@ public class ZoomModule extends Module {
     @Override public boolean isHud() { return false; }
 
     @Override public void tick(Minecraft mc) {
-        boolean zooming = ValkyrClient.zoomKey.isDown() && mc.screen == null;
+        boolean zooming = ValkyrClient.zoomKey.isDown() && mc.gui.screen() == null;
         if (zooming && saved == null) {
             saved = mc.options.fov().get();
             mc.options.fov().set(30);
