@@ -6,7 +6,7 @@ import dev.valkyr.client.module.ModuleManager;
 import dev.valkyr.client.util.Draw;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
@@ -24,10 +24,10 @@ public class ValkyrClient implements ClientModInitializer {
         modules.load();
 
         KeyMapping.Category cat = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ID, "main"));
-        menuKey = KeyBindingHelper.registerKeyBinding(
-                new KeyMapping("key.valkyr.menu", InputConstants.KEY_RSHIFT, cat));
-        zoomKey = KeyBindingHelper.registerKeyBinding(
-                new KeyMapping("key.valkyr.zoom", InputConstants.KEY_C, cat));
+        menuKey = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.valkyr.menu", InputConstants.Type.KEYSYM, InputConstants.KEY_RSHIFT, cat));
+        zoomKey = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.valkyr.zoom", InputConstants.Type.KEYSYM, InputConstants.KEY_C, cat));
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (menuKey.consumeClick()) mc.gui.setScreen(new MenuScreen());
@@ -39,7 +39,7 @@ public class ValkyrClient implements ClientModInitializer {
                 Identifier.fromNamespaceAndPath(ID, "hud"),
                 (graphics, tickCounter) -> {
                     Minecraft mc = Minecraft.getInstance();
-                    if (mc.player == null || mc.options.hideGui) return;
+                    if (mc.player == null || mc.gui.hud.isHidden()) return;
                     modules.renderHud(new Draw(graphics, mc));
                 });
 

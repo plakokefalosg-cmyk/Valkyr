@@ -3,7 +3,7 @@ package dev.valkyr.client.gui;
 import dev.valkyr.client.ValkyrClient;
 import dev.valkyr.client.module.Module;
 import dev.valkyr.client.util.Draw;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -35,8 +35,8 @@ public class MenuScreen extends Screen {
                 .bounds(width / 2 - 100, by + 26, 200, 20).build());
     }
 
-    @Override public void render(GuiGraphics g, int mx, int my, float delta) {
-        super.render(g, mx, my, delta);
+    @Override public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
+        super.extractRenderState(g, mx, my, delta);
         new Draw(g, minecraft).texture(LOGO, width / 2 - 62, 4, 124, 100, 372, 300);
     }
 

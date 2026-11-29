@@ -8,7 +8,7 @@ public class ToggleSprintModule extends Module {
     @Override public boolean isHud() { return false; }
 
     @Override public void tick(Minecraft mc) {
-        if (mc.screen == null && mc.options.keyUp.isDown() && !mc.player.isShiftKeyDown()) {
+        if (mc.gui.screen() == null && mc.options.keyUp.isDown() && !mc.player.isShiftKeyDown()) {
             mc.options.keySprint.setDown(true);
         }
     }
