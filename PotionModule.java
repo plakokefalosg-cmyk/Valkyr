@@ -13,7 +13,7 @@ public class PotionModule extends Module {
             String name = e.getEffect().value().getDisplayName().getString() + " " + (e.getAmplifier() + 1);
             int secs = e.getDuration() / 20;
             String time = e.isInfiniteDuration() ? "**:**" : String.format("%d:%02d", secs / 60, secs % 60);
-            int c = (!e.isInfiniteDuration() && secs < 10) ? 0xFFFF5555 : color;
+            int c = (!e.isInfiniteDuration() && secs < 10) ? 0xFFFF5555 : col();
             d.text(name + " (" + time + ")", 0, row * 11, c);
             row++;
         }

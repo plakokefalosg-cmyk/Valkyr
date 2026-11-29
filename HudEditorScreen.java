@@ -32,7 +32,7 @@ public class HudEditorScreen extends Screen {
             m.render(d);
             pose.popMatrix();
             int w = (int) (m.width(d) * m.scale), h = (int) (m.height(d) * m.scale);
-            d.outline(m.x - 2, m.y - 2, m.x + w + 2, m.y + h + 2, m == dragging ? 0xFF55FF55 : 0xFF888888);
+            d.outline(m.x - 2, m.y - 2, m.x + w + 2, m.y + h + 2, m == dragging ? dev.valkyr.client.util.Theme.accent() : 0xFF888888);
         }
     }
 

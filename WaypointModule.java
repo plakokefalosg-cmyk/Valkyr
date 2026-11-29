@@ -29,7 +29,7 @@ public class WaypointModule extends Module {
             double dx = w[0] - p.getX(), dy = w[1] - p.getY(), dz = w[2] - p.getZ();
             int dist = (int) Math.sqrt(dx * dx + dy * dy + dz * dz);
             d.text("WP" + (i + 1) + ": " + dist + "m  (" + (int) w[0] + ", " + (int) w[1] + ", " + (int) w[2] + ")",
-                    0, i * 11, color);
+                    0, i * 11, col());
         }
     }
     @Override public int width(Draw d) { return 130; }

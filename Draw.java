@@ -64,4 +64,40 @@ public class Draw {
         int br = b >> 16 & 255, bg = b >> 8 & 255, bb = b & 255;
         return 0xFF000000 | ((int) (ar + (br - ar) * t) << 16) | ((int) (ag + (bg - ag) * t) << 8) | (int) (ab + (bb - ab) * t);
     }
+
+    /** Smooth rainbow colour. offset shifts the hue (0..1) so neighbouring things can form a wave. */
+    public static int rainbow(float offset) {
+        float h = (float) (((System.currentTimeMillis() * 0.0003 * Theme.rgbSpeed) + offset) % 1.0);
+        if (h < 0) h += 1f;
+        float r = 0, g = 0, b = 0;
+        float x = h * 6f; int i = (int) x; float f = x - i;
+        float q = 1f - f;
+        switch (i % 6) {
+            case 0 -> { r = 1; g = f; }
+            case 1 -> { r = q; g = 1; }
+            case 2 -> { g = 1; b = f; }
+            case 3 -> { g = q; b = 1; }
+            case 4 -> { r = f; b = 1; }
+            default -> { r = 1; b = q; }
+        }
+        return 0xFF000000 | ((int) (r * 255) << 16) | ((int) (g * 255) << 8) | (int) (b * 255);
+    }
+
+    /** Text with extra letter spacing (the wide, tracked-out look). */
+    public void spaced(String s, int x, int y, int color, int spacing) {
+        int cx = x;
+        for (int i = 0; i < s.length(); i++) {
+            String c = String.valueOf(s.charAt(i));
+            text(c, cx, y, color);
+            cx += width(c) + spacing;
+        }
+    }
+    public int spacedWidth(String s, int spacing) {
+        int w = 0;
+        for (int i = 0; i < s.length(); i++) w += width(String.valueOf(s.charAt(i))) + spacing;
+        return Math.max(0, w - spacing);
+    }
+    public void spacedCenter(String s, int cx, int y, int color, int spacing) {
+        spaced(s, cx - spacedWidth(s, spacing) / 2, y, color, spacing);
+    }
 }

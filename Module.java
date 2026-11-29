@@ -14,7 +14,14 @@ public abstract class Module {
     public boolean background = true;
     public String category = "HUD";
     public String description = "";
-    public float anim = 0f; // menu switch animation
+    public float anim = 0f;   // menu switch animation
+    public float hover = 0f;  // menu card hover animation
+    public boolean rgb = false;
+    public float opacity = 0.9f;
+    public boolean sensitive = false; // hidden by Streamer Mode
+
+    /** The text colour to use right now (rainbow if RGB is on). */
+    public int col() { return rgb ? Draw.rainbow(0f) : color; }
 
     /** A simple on/off sub-setting shown on the module's settings page. */
     public static class Opt {
