@@ -1,0 +1,48 @@
+package dev.valkyr.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.valkyr.client.gui.MenuScreen;
+import dev.valkyr.client.module.ModuleManager;
+import dev.valkyr.client.util.Draw;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+
+public class ValkyrClient implements ClientModInitializer {
+    public static final String ID = "valkyr";
+    public static ModuleManager modules;
+    public static KeyMapping menuKey, zoomKey;
+
+    @Override
+    public void onInitializeClient() {
+        modules = new ModuleManager();
+        modules.load();
+
+        KeyMapping.Category cat = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ID, "main"));
+        menuKey = KeyBindingHelper.registerKeyBinding(
+                new KeyMapping("key.valkyr.menu", InputConstants.KEY_RSHIFT, cat));
+        zoomKey = KeyBindingHelper.registerKeyBinding(
+                new KeyMapping("key.valkyr.zoom", InputConstants.KEY_C, cat));
+
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            while (menuKey.consumeClick()) mc.gui.setScreen(new MenuScreen());
+            if (mc.player != null) modules.tick(mc);
+        });
+
+        HudElementRegistry.attachElementAfter(
+                VanillaHudElements.MISC_OVERLAYS,
+                Identifier.fromNamespaceAndPath(ID, "hud"),
+                (graphics, tickCounter) -> {
+                    Minecraft mc = Minecraft.getInstance();
+                    if (mc.player == null || mc.options.hideGui) return;
+                    modules.renderHud(new Draw(graphics, mc));
+                });
+
+        Runtime.getRuntime().addShutdownHook(new Thread(modules::save));
+    }
+}
