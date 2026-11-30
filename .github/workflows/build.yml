@@ -1,47 +1,25 @@
-name: Build jar
-
+name: Build Valkyr
 on:
   push:
-    branches: [ main, master ]
-    tags: [ 'v*' ]
-  pull_request:
   workflow_dispatch:
-
-permissions:
-  contents: write   # needed to attach the jar to a release
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
+      - run: unzip -q valkyr-1.21.11-source.zip -d project
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21        # change to 25 if you move to Minecraft 26.x
-
-      # Installs Gradle itself, so no gradlew wrapper is needed in the repo
+          java-version: 21
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 9.5.1
-
-      - name: Build
-        run: gradle build --no-daemon
-
-      - name: Upload jar
-        uses: actions/upload-artifact@v4
+          gradle-version: 9.2.1
+      - run: gradle build
+        working-directory: project
+      - uses: actions/upload-artifact@v4
         with:
-          name: valkyr-client
+          name: valkyr-client-1.21.11
           path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
-
-      # Pushing a tag like v1.3.0 also publishes a GitHub Release with the jar
-      - name: Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
+            project/build/libs/*.jar
+            !project/build/libs/*-sources.jar
